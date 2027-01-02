@@ -473,6 +473,15 @@ body.nav-open .side-nav{opacity:1;visibility:visible;transform:none;transition-d
 .ex-close:focus-visible,.ex-spk:focus-visible,.ex-ft-btn:focus-visible,.kex-btn:focus-visible{outline:3px solid #a8372b;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ex-modal,.ex-card{animation:none}}
 @media print{.ex-modal{display:none!important}}
+/* Pop-up ekspor belum hafal */
+#kxModal .settings-card{max-height:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto}
+.kx-radio,.kx-cols label{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer}
+.kx-radio{padding:6px 0}
+.kx-radio input,.kx-cols input{width:17px;height:17px;margin:0;accent-color:var(--btn);flex:none}
+.kx-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:4px}
+.kx-msg{min-height:1.4em}
+.kx-msg.bad{color:var(--bad)}
+#kxGo{width:100%;margin-top:4px}
 </style></head><body>
 
 <aside class="side-nav" id="sideNav" aria-label="Menu utama" aria-hidden="true">
@@ -549,6 +558,15 @@ body.nav-open .side-nav{opacity:1;visibility:visible;transform:none;transition-d
     <button class="btn" type="button" data-cm="replace">Ganti kartu<small>Kartu lama diganti dengan isi file</small></button>
     <button class="btn" type="button" data-cm="reset" id="csvReset"></button>
   </div></div></div>
+<div class="settings-modal" id="kxModal" hidden role="dialog" aria-modal="true" aria-labelledby="kxTtl"><div class="settings-card"><div class="settings-hd"><div><div class="settings-kicker" id="kxInfo"></div><div class="settings-title" id="kxTtl">Ekspor belum hafal</div></div><button class="settings-close" id="kxClose" type="button" aria-label="Tutup">✕</button></div>
+  <div class="settings-sec rng"><div class="settings-lbl">Kartu yang diekspor</div>
+    <label class="kx-radio"><input type="radio" name="kxScope" id="kxAll" value="all"><span id="kxAllTxt">Semua belum hafal</span></label>
+    <label class="kx-radio"><input type="radio" name="kxScope" id="kxRange" value="range"><span>Rentang urutan</span></label>
+    <div class="rng-row"><label>Dari <input id="kxFrom" type="number" min="1" step="1" inputmode="numeric"></label><label>Sampai <input id="kxTo" type="number" min="1" step="1" inputmode="numeric"></label></div>
+  </div>
+  <div class="settings-sec"><div class="settings-lbl">Kolom yang diekspor</div><p class="settings-desc">Pilih minimal 2 kolom.</p><div class="kx-cols" id="kxCols"></div></div>
+  <div class="settings-sec"><p class="settings-desc kx-msg" id="kxMsg" aria-live="polite"></p><div class="ctrl" style="grid-template-columns:1fr"><button class="btn main" id="kxGo" type="button">⬇ Ekspor PDF</button></div></div>
+</div></div>
 <div class="settings-modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="settings-card" id="settingsCard"><div class="settings-hd"><div><div class="settings-kicker" id="setSummary">Pengaturan</div><div class="settings-title" id="stTitle">Pengaturan</div></div><button class="settings-close" id="btnClose" type="button" aria-label="Tutup">✕</button></div><div class="settings-sec"><div class="settings-lbl">Belajar</div><div class="set-t">Kartu baru per hari</div><div class="opt-row"><button class="speed-opt" type="button" data-p="limit" data-v="10" aria-pressed="false"><span class="sp-val">10</span></button><button class="speed-opt" type="button" data-p="limit" data-v="20" aria-pressed="false"><span class="sp-val">20</span></button><button class="speed-opt" type="button" data-p="limit" data-v="30" aria-pressed="false"><span class="sp-val">30</span></button><button class="speed-opt" type="button" data-p="limit" data-v="0" aria-pressed="false"><span class="sp-val">Tanpa batas</span></button></div><div class="set-t">Urutan kartu</div><div class="opt-row"><button class="speed-opt" type="button" data-p="shuf" data-v="0" aria-pressed="false"><span class="sp-val">Berurutan</span></button><button class="speed-opt" type="button" data-p="shuf" data-v="1" aria-pressed="false"><span class="sp-val">Acak</span></button></div><div class="set-t">Kotoba ganda antar kartu</div><div class="opt-row"><button class="speed-opt" type="button" data-p="dedup" data-v="1" aria-pressed="false"><span class="sp-val">Pangkas</span></button><button class="speed-opt" type="button" data-p="dedup" data-v="0" aria-pressed="false"><span class="sp-val">Tampilkan semua</span></button></div><p class="settings-desc" style="margin-top:8px">Pangkas: tiap kotoba hanya tampil di satu kartu kanji (yang isinya paling sedikit). Kartu kanji yang jadi kosong disembunyikan, dan kata yang sudah ada di paket sebelumnya disembunyikan.</p><div class="set-t">Cakupan</div><div class="filters" id="filters">
     <label>Kelompok <select id="fTheme" aria-label="Filter kelompok kanji"></select></label>
     <label><span id="fSrcLbl">Frekuensi</span> <select id="fSrc" aria-label="Filter frekuensi atau jenis kotoba"></select></label>
@@ -1047,6 +1065,7 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
+  if (!$('kxModal').hidden) { if (e.key === 'Escape') { closeKx(); e.preventDefault(); } return; }
   if (!$('csvModal').hidden) { if (e.key === 'Escape') { csvClose(); e.preventDefault(); } return; }
   if (!$('settingsModal').hidden) { if (e.key === 'Escape') { closeSet(); e.preventDefault(); } return; }
   if (document.body.classList.contains('nav-open')) { if (e.key === 'Escape') { setNav(false); e.preventDefault(); } return; }
@@ -1160,6 +1179,7 @@ function positionPmSlider() {
 
 function setPm(pmId, opts = {}) {
   if (!DATASETS[pmId]) pmId = 'pm1';
+  $('kxModal').hidden = true;
   const changed = pmId !== activePm;
   activePm = pmId;
   ds = DATASETS[pmId];
@@ -1421,7 +1441,7 @@ document.querySelectorAll('.sn-item').forEach(b=>b.addEventListener('click',()=>
 let nx=null,ny=0;
 document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];nx=t.clientX;ny=t.clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(nx==null)return;const t=e.changedTouches[0],dx=t.clientX-nx,dy=t.clientY-ny,sx=nx;nx=null;
-  if(!$('settingsModal').hidden||!$('csvModal').hidden||Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6)return;
+  if(!$('settingsModal').hidden||!$('csvModal').hidden||!$('kxModal').hidden||Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6)return;
   const open=document.body.classList.contains('nav-open');
   if(!open&&sx<24&&dx>0)setNav(true);else if(open&&dx<0)setNav(false)},{passive:true});
 function openSet(){$('settingsModal').hidden=false;$('btnGear').setAttribute('aria-expanded','true');syncUI()}
@@ -1519,35 +1539,91 @@ function buildK1Pdf(o){
   });
   return pdfBlobFromJpegs(out,W,H);
 }
+/* Definisi kolom ekspor (lbl = nama di pop-up, h = judul kolom di PDF) */
+const KX_COLS={
+  kotoba:[{h:'Kartu',lbl:'Nomor kartu',w:50,size:8.5,color:'#555'},{h:'Kotoba',w:104,size:11,color:'#111'},{h:'Kana',w:104,size:9.5,color:'#333'},{h:'Romaji',w:90,size:9,color:'#555'},{h:'Arti',w:100,size:9,color:'#333'},{h:'Kelompok',w:75,size:8,color:'#555'}],
+  kanji:[{h:'Kanji',w:56,size:20,color:'#111'},{h:'Arti',lbl:'Arti kanji',w:104,size:9,color:'#333'},{h:'Kotoba',w:118,size:11,color:'#111'},{h:'Romaji',w:118,size:9,color:'#555'},{h:'Arti',lbl:'Arti kotoba',w:127,size:9,color:'#333'}]
+};
+const kxSel={kotoba:KX_COLS.kotoba.map((_,i)=>i),kanji:KX_COLS.kanji.map((_,i)=>i)};
+let kxBox=0;
+/* daftar belum hafal di Kotak terpilih, urut nomor kartu */
+const kxList=()=>kxIds(kxBox).sort((a,b)=>a-b);
+const kxNo=i=>view==='kanji'?'KK - '+(i+1):'KT - '+String(i+1).padStart(3,'0');
+/* baca pilihan rentang; hasil {ids,range} atau {err} */
+function kxPick(){
+  const all=kxList(),n=all.length;
+  if(!n)return {err:'Tidak ada kartu belum hafal.'};
+  if($('kxAll').checked)return {ids:all,range:null};
+  const fa=$('kxFrom').value.trim(),fb=$('kxTo').value.trim();
+  let a=fa===''?1:Number(fa),b=fb===''?n:Number(fb);
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<1)return {err:'Isi rentang dengan angka bulat mulai dari 1.'};
+  if(a>n)return {err:'Angka “Dari” melebihi jumlah belum hafal ('+n+').'};
+  b=Math.min(b,n);
+  if(a>b)return {err:'Angka “Dari” harus lebih kecil atau sama dengan “Sampai”.'};
+  return {ids:all.slice(a-1,b),range:{a,b}};
+}
+function kxUpdate(){
+  const p=kxPick(),nc=kxSel[view].length,err=p.err||(nc<2?'Pilih minimal 2 kolom.':'');
+  $('kxMsg').textContent=err||p.ids.length+' kartu, '+nc+' kolom ('+kxNo(p.ids[0])+(p.ids.length>1?' s.d. '+kxNo(p.ids[p.ids.length-1]):'')+')';
+  $('kxMsg').classList.toggle('bad',!!err);
+  $('kxGo').disabled=!!err;
+}
+function openKx(){
+  kxBox=typeof mode==='number'?mode:0;if(!kxBox)return;
+  const n=kxList().length;if(!n)return;
+  $('kxInfo').textContent=ds.label+' · '+(view==='kanji'?'Kanji':'Kotoba')+' · Kotak '+kxBox;
+  $('kxAllTxt').textContent='Semua belum hafal ('+n+' kartu)';
+  $('kxAll').checked=true;
+  $('kxFrom').value=1;$('kxTo').value=n;$('kxFrom').max=$('kxTo').max=n;
+  $('kxCols').innerHTML=KX_COLS[view].map((c,i)=>`<label><input type="checkbox" value="${i}"${kxSel[view].includes(i)?' checked':''}><span>${c.lbl||c.h}</span></label>`).join('');
+  $('kxModal').hidden=false;kxUpdate();$('kxClose').focus();
+}
+function closeKx(){$('kxModal').hidden=true;$('btnKx').focus()}
 async function exportKx(){
-  const bx=typeof mode==='number'?mode:0;if(!bx)return;
-  const ids=kxIds(bx).sort((a,b)=>a-b);if(!ids.length)return;
-  const btn=$('btnKx');btn.disabled=true;btn.textContent='Membuat PDF…';
+  const bx=kxBox,p=kxPick(),sel=kxSel[view].slice();if(p.err||sel.length<2)return;
+  const ids=p.ids,btn=$('kxGo');btn.disabled=true;btn.textContent='Membuat PDF…';
   await new Promise(r=>setTimeout(r,30));
+  let ok=false;
   try{
     const tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+    const urut=p.range?' · urutan '+p.range.a+'–'+p.range.b:'';
+    const pick=a=>sel.map(i=>a[i]);
+    /* lebar kolom terpilih diregangkan agar memenuhi halaman (523 pt) */
+    const tw=sel.reduce((t,i)=>t+KX_COLS[view][i].w,0);
+    const cols=pick(KX_COLS[view]).map(c=>Object.assign({},c,{w:c.w*523/tw}));
     let o;
     if(view==='kanji'){
-      const rows=[];
-      ids.forEach(i=>{const k=KJ[i];kWords(k[0]).forEach((w,j)=>{const full=[k[0],k[1],w[0],w[2],w[3]];rows.push({first:j===0,full,cells:j===0?full.slice():['','',w[0],w[2],w[3]]})})});
-      o={title:'Kotak '+bx+' — Belum hafal · Kanji',grouped:true,
-        sub:ds.badge+' · '+ids.length+' kanji · '+rows.length+' pasangan kanji–kotoba · '+tgl,
-        cols:[{h:'Kanji',w:56,size:20,color:'#111'},{h:'Arti',w:104,size:9,color:'#333'},{h:'Kotoba',w:118,size:11,color:'#111'},{h:'Romaji',w:118,size:9,color:'#555'},{h:'Arti',w:127,size:9,color:'#333'}],rows};
+      const rows=[],perKata=sel.some(i=>i>=2);
+      ids.forEach(i=>{const k=KJ[i];
+        if(!perKata){const full=pick([k[0],k[1]]);rows.push({first:true,full,cells:full.slice()});return}
+        kWords(k[0]).forEach((w,j)=>{const all=[k[0],k[1],w[0],w[2],w[3]];rows.push({first:j===0,full:pick(all),cells:pick(j===0?all:['','',w[0],w[2],w[3]])})})});
+      o={title:'Kotak '+bx+' — Belum hafal · Kanji',grouped:perKata,
+        sub:ds.badge+' · '+ids.length+' kanji'+(perKata?' · '+rows.length+' pasangan kanji–kotoba':'')+urut+' · '+tgl,cols,rows};
     }else{
-      const rows=ids.map(i=>{const d=D[i];const full=['KT - '+String(i+1).padStart(3,'0'),d[0],d[1],d[2],d[3],(d[4]+1)+'. '+T[d[4]]];return {first:true,full,cells:full.slice()}});
+      const rows=ids.map(i=>{const d=D[i];const full=pick(['KT - '+String(i+1).padStart(3,'0'),d[0],d[1],d[2],d[3],(d[4]+1)+'. '+T[d[4]]]);return {first:true,full,cells:full.slice()}});
       o={title:'Kotak '+bx+' — Belum hafal · Kotoba',grouped:false,
-        sub:ds.badge+' · '+ids.length+' kartu · '+tgl,
-        cols:[{h:'Kartu',w:50,size:8.5,color:'#555'},{h:'Kotoba',w:104,size:11,color:'#111'},{h:'Kana',w:104,size:9.5,color:'#333'},{h:'Romaji',w:90,size:9,color:'#555'},{h:'Arti',w:100,size:9,color:'#333'},{h:'Kelompok',w:75,size:8,color:'#555'}],rows};
+        sub:ds.badge+' · '+ids.length+' kartu'+urut+' · '+tgl,cols,rows};
     }
     const blob=buildK1Pdf(o);
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download='kotak'+bx+'-'+ds.id+'-'+view+'-'+new Date().toISOString().slice(0,10)+'.pdf';
+    a.download='kotak'+bx+'-'+ds.id+'-'+view+(p.range?'-urutan'+p.range.a+'-'+p.range.b:'')+'-'+new Date().toISOString().slice(0,10)+'.pdf';
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    ok=true;
   }catch(e){console.error(e)}
-  syncUI();
+  btn.textContent='⬇ Ekspor PDF';
+  if(ok){closeKx();return}
+  btn.disabled=false;$('kxMsg').textContent='PDF gagal dibuat. Coba lagi.';$('kxMsg').classList.add('bad');
 }
-$('btnKx').onclick=exportKx;
+$('btnKx').onclick=openKx;
+$('kxGo').onclick=exportKx;
+$('kxClose').onclick=closeKx;
+$('kxModal').onclick=e=>{if(e.target===$('kxModal'))closeKx()};
+$('kxAll').onchange=$('kxRange').onchange=kxUpdate;
+[$('kxFrom'),$('kxTo')].forEach(el=>{
+  el.onfocus=el.oninput=()=>{$('kxRange').checked=true;kxUpdate()};
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();exportKx()}}});
+$('kxCols').onchange=()=>{kxSel[view]=[...$('kxCols').querySelectorAll('input:checked')].map(c=>+c.value);kxUpdate()};
 function rngCount(a,b){let n=0;for(let i=a-1;i<b&&i<D.length;i++){if(!HID.kotoba.has(i)&&(theme==='all'||D[i][4]===theme)&&(src==='all'||D[i][5]===src))n++}return n}
 function applyRange(){
   rErr='';
